@@ -1,0 +1,40 @@
+services:
+  mtg:
+    image: nineseven/mtg:2
+    container_name: proxmox-bot-mtg
+    restart: unless-stopped
+    command: ["simple-run", "0.0.0.0:1080", "${MTPROXY_SECRET}"]
+    ports:
+      - "1080:1080"
+    profiles:
+      - with-mtproto
+
+  proxmox-bot:
+    build: .
+    container_name: proxmox-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - proxmox-bot-data:/app/data
+    depends_on:
+      mtg:
+        condition: service_started
+        required: false
+    profiles:
+      - default
+      - with-mtproto
+
+# Без MTProto:
+#   docker compose --profile default up -d --build
+#
+# С MTProto (tg://):
+#   docker compose --profile with-mtproto up -d --build
+#   TELEGRAM_PROXY=tg://proxy?server=...&port=443&secret=...
+#   TELEGRAM_MTPROXY_SOCKS=socks5://mtg:1080
+#   MTPROXY_SECRET=<secret из tg:// URL>
+#
+# Proxmox на хосте: PROXMOX_HOST=host.docker.internal
+
+volumes:
+  proxmox-bot-data:

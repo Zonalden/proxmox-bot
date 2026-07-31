@@ -237,4 +237,3 @@ vk-proxmox/
 │   └── telegram_bot.py
 └── proxmox/client.py
 ```
-# proxmox-bot
